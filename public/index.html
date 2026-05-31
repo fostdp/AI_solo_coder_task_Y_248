@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代百炼钢锻造模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔥 古代百炼钢锻造模拟 🔥</h1>
+            <p class="subtitle">「百炼钢成绕指柔」- 层状复合与碳扩散仿真</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <canvas id="forgingCanvas" width="800" height="500"></canvas>
+                <div class="animation-controls">
+                    <button id="startBtn" class="btn btn-primary">开始锻造</button>
+                    <button id="pauseBtn" class="btn btn-secondary">暂停</button>
+                    <button id="resetBtn" class="btn btn-danger">重置</button>
+                    <button id="saveBtn" class="btn btn-success">保存快照</button>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-group">
+                    <h3>⚙️ 锻造参数</h3>
+                    <div class="slider-group">
+                        <label>
+                            折叠次数: <span id="foldCountValue">5</span> 次
+                            <input type="range" id="foldCount" min="1" max="30" value="5">
+                        </label>
+                        <label>
+                            锻打温度: <span id="tempValue">900</span> °C
+                            <input type="range" id="forgingTemp" min="500" max="1300" value="900" step="50">
+                        </label>
+                        <label>
+                            初始含碳量: <span id="carbonValue">0.6</span>%
+                            <input type="range" id="initialCarbon" min="0.2" max="1.5" value="0.6" step="0.1">
+                        </label>
+                        <label>
+                            锻打速度: <span id="speedValue">1.0</span>x
+                            <input type="range" id="forgeSpeed" min="0.5" max="3.0" value="1.0" step="0.1">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📊 当前状态</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="label">当前层数</span>
+                            <span class="value" id="layerCount">1</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">锻打次数</span>
+                            <span class="value" id="hammerCount">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">平均含碳量</span>
+                            <span class="value" id="avgCarbon">0.60%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">碳分布均匀度</span>
+                            <span class="value" id="carbonUniformity">0%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">硬度 (HRC)</span>
+                            <span class="value" id="hardness">25</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">韧性</span>
+                            <span class="value" id="toughness">30</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">强度</span>
+                            <span class="value" id="strength">40</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">综合品质</span>
+                            <span class="value" id="quality">32</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">夹杂浓度</span>
+                            <span class="value" id="inclusion">100%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">裂纹损伤</span>
+                            <span class="value" id="crackDamage">0%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">纯净度</span>
+                            <span class="value" id="purity">0%</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">最接近名剑</span>
+                            <span class="value" id="matchedSword">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📜 历史快照</h3>
+                    <div id="snapshotList" class="snapshot-list">
+                        <p class="empty-text">暂无快照记录</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <button id="loadSnapshotsBtn" class="btn btn-small btn-secondary">刷新历史</button>
+                        <button id="exportBtn" class="btn btn-small btn-primary">导出数据</button>
+                        <button id="analyzeBtn" class="btn btn-small btn-success">分析碳分布</button>
+                    </div>
+                    <div id="analysisResult" style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 5px; font-size: 0.8rem; display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-section">
+                <h3>📈 强度曲线</h3>
+                <canvas id="strengthCurve" width="440" height="220"></canvas>
+            </div>
+            <div class="chart-section">
+                <h3>📊 碳分布柱状图</h3>
+                <canvas id="carbonChart" width="440" height="220"></canvas>
+            </div>
+        </div>
+
+        <div class="swords-section">
+            <h3>⚔️ 古代名剑图鉴</h3>
+            <div id="swordGallery" class="sword-gallery">
+                <p class="empty-text">加载中...</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-card">
+                <h4>📚 锻造原理</h4>
+                <p>古代百炼钢技术通过反复加热、折叠、锻打，使钢材中的碳分布逐渐均匀，杂质被去除，形成层状复合结构。每折叠一次，层数翻倍。高温下碳原子扩散加速，促进成分均匀化。</p>
+            </div>
+            <div class="info-card">
+                <h4>🔬 碳扩散模型</h4>
+                <p>基于简化菲克定律：温度越高，扩散系数越大，碳元素从高浓度区向低浓度区迁移越快。计算公式：D = D₀ × exp(-Q/RT)，其中温度是关键参数。</p>
+            </div>
+            <div class="info-card">
+                <h4>⚔️ 力学性能</h4>
+                <p>硬度随含碳量增加而提高，但韧性下降。层状复合结构和均匀的碳分布能同时提升强度和韧性，达到「刚柔并济」的效果。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="metallurgy.js?v=2"></script>
+    <script src="app.js?v=5"></script>
+</body>
+</html>
